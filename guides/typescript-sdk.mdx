@@ -1,96 +1,108 @@
 ---
 title: "TypeScript SDK"
-description: "Author Neuron assemblies and capabilities in TypeScript with the @neuron/sdk."
+description: "Author typed Neuron capabilities and Assemblies with @neuronruntime/sdk."
 ---
 
 ## Overview
 
-The `@neuron/sdk` is a typed, autocompleted assembly-definition language for TypeScript. It provides compile-time guarantees for assembly definitions.
+The published package is `@neuronruntime/sdk`. It provides a TypeScript authoring API for defining capabilities, declaring parameter and result contracts, composing Assemblies and producing the canonical manifest.
+
+The SDK defines Assemblies. It does not execute them. The Go based `neuron` CLI and N.O.R.E. compile, register and run the resulting Assembly.
+
+## Install
 
 ```bash
-npm install @neuron/sdk
+npm install @neuronruntime/sdk
 ```
+
+The package exposes the `@neuronruntime/sdk` module and the `neuron-sdk` executable.
 
 ## Define a capability
 
-A capability exposes one executable capability with a typed parameter and result schema.
+A capability has a logical name, a Capability Runtime declaration and typed parameter and result contracts.
 
 ```ts
-import { Capability, Assembly } from "@neuron/sdk";
+import { Assembly, Capability, string } from "@neuronruntime/sdk";
 
-type Address = { street: string; city: string; zip: string };
-type OrderItem = { sku: string; name: string; qty: number; priceCents: number };
+const sayHello = Capability("say-hello")
+  .runtime({ name: "neuron:core:set" })
+  .paramsSchema<{ message: string }>()
+  .resultSchema({ message: string() });
+```
+
+The built in `neuron:core:set` runtime materializes the capability's declared value set. External implementations use a named Capability Runtime requirement and can include a version and registry.
+
+## Compose an Assembly
+
+The Assembly declares its input and result contracts. `withParams` connects its input to the first capability. The result expression maps a capability result into the Assembly result.
+
+```ts
+const manifest = Assembly()
+  .paramsSchema<{ message: string }>()
+  .resultSchema({ message: string() })
+  .withParams((input) =>
+    sayHello.withParams({ message: input.message })
+  )
+  .result({
+    message: sayHello.result.message,
+  })
+  .toManifest();
+
+export default manifest;
+```
+
+The project configuration owns the Assembly name and version. The Assembly authoring file describes the composition and exports its manifest.
+
+## Type contracts and expressions
+
+The generic form accepts TypeScript types:
+
+```ts
 type Order = {
   id: string;
-  customerId: string;
-  customerEmail: string;
-  currency: string;
   totalCents: number;
-  items: OrderItem[];
-  shippingAddress: Address;
+  currency: string;
 };
 
 const validateOrder = Capability("order.validate")
   .runtime({ name: "neuron:core:set" })
   .paramsSchema<{ order: Order }>()
-  .resultSchema<{ order: Order; valid: boolean }>();
+  .resultSchema<{ order: Order }>();
 ```
 
-## Build an assembly
+The result expression `validateOrder.result.order.totalCents` is typed from the declared result contract. Referencing an undeclared field is a TypeScript error.
 
-Assemblies compose capabilities via bindings.
+For runtime validation rules, the SDK also provides schema builders such as `string()`, `number()`, `boolean()`, `list()` and `record()`. Fields are required and non nullable by default. Use `.optional()` when a field may be omitted and `.nullable()` when a present field may contain `null`.
 
-```ts
-const manifest = Assembly()
-  .paramsSchema<{ order: Order }>()
-  .withParams((data) =>
-    validateOrder
-      .withParams({ order: data.order })
-      .bind(
-        authorizePayment.withParams({
-          order: validateOrder.result.order,
-          amountCents: validateOrder.result.order.totalCents,
-          currency: validateOrder.result.order.currency,
-        })
-      )
-      .bind(
-        createShipment.withParams({
-          order: authorizePayment.result.order,
-          trackingId: "ship-001",
-        })
-      )
-  )
-  .toManifest();
+## Build the manifest with the SDK CLI
+
+The package installs a separate executable named `neuron-sdk`. The current commands are `build`, `version` and `help`.
+
+```bash
+neuron-sdk build --path ./my-system --entry assembly.ts
+neuron-sdk version
+neuron-sdk help
 ```
 
-## Runtimes
+The build command evaluates the entry file's default export, validates the manifest shape and writes `.neuron/manifest.json`. The default entry file is `index.ts`. Supported build options are `--path`, `--entry` and `--format text|json`.
 
-Capability runtimes are referenced by name and version.
+The SDK CLI is a manifest authoring tool. It does not start N.O.R.E., resolve external modules or execute an Assembly.
 
-```ts
-.runtime({ name: "neuron:core:set" })
+## Build and run with the Neuron CLI
+
+The Go based `neuron` CLI performs the project build and runtime lifecycle:
+
+```bash
+neuron build
+neuron
 ```
 
-## Schemas
+In another terminal:
 
-Runtime schema builders support typed validation.
-
-```ts
-import { string, number, boolean, list, record } from "@neuron/sdk";
-
-const orderId = string<{ minLength: 1; maxLength: 64 }>();
-const count = number<{ min: 0; max: 100 }>();
-const flag = boolean();
-const items = list<OrderItem>({ minItems: 1 });
-const metadata = record<string, string>();
+```bash
+neuron run --params '{"message":"Hello"}'
 ```
 
-<Note type="info">
-The TypeScript SDK is published to npm via trusted publishing. During the first public release, consume it from this repository.
-</Note>
+## Further reading
 
-## Next steps
-
-- Learn about YAML authoring at [YAML Authoring](/guides/yaml-authoring).
-- Explore the capability runtime model at [Capability Runtimes](/guides/capability-runtimes).
-- Review the architecture at [Architecture Overview](/architecture/overview).
+The [TypeScript SDK README](https://github.com/neuron-runtime/neuron/blob/fix/sdk-runtime-durability-hardening/packages/assembly-sdks/typescript/README.md) contains the full authoring reference, including schemas, expressions, bindings, Assembly results and SDK CLI diagnostics.
