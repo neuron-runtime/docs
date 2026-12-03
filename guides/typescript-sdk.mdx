@@ -7,7 +7,7 @@ description: "Author typed Neuron capabilities and Assemblies with @neuronruntim
 
 The published package is `@neuronruntime/sdk`. It provides a TypeScript authoring API for defining capabilities, declaring parameter and result contracts, composing Assemblies and producing the canonical manifest.
 
-The SDK defines Assemblies. It does not execute them. The Go based `neuron` CLI and N.O.R.E. compile, register and run the resulting Assembly.
+The SDK defines Assemblies. It does not execute them. The Go based `neuron` CLI owns the project build pipeline and invokes the TypeScript authoring builder internally when the project language is TypeScript.
 
 ## Install
 
@@ -15,7 +15,7 @@ The SDK defines Assemblies. It does not execute them. The Go based `neuron` CLI 
 npm install @neuronruntime/sdk
 ```
 
-The package exposes the `@neuronruntime/sdk` module and the `neuron-sdk` executable.
+The SDK build executable is an implementation detail invoked by the Go CLI. Developers use `neuron build`, not a separate SDK command.
 
 ## Define a capability
 
@@ -74,26 +74,25 @@ The result expression `validateOrder.result.order.totalCents` is typed from the 
 
 For runtime validation rules, the SDK also provides schema builders such as `string()`, `number()`, `boolean()`, `list()` and `record()`. Fields are required and non nullable by default. Use `.optional()` when a field may be omitted and `.nullable()` when a present field may contain `null`.
 
-## Build the manifest with the SDK CLI
+## Build through the Neuron CLI
 
-The package installs a separate executable named `neuron-sdk`. The current commands are `build`, `version` and `help`.
+The Go `neuron build` command detects the configured authoring language and selects the corresponding builder. For TypeScript projects, the Go builder locates the SDK build executable in the project's `node_modules/.bin` directory, then falls back to the system `PATH`. It invokes that executable internally, loads the generated manifest, injects the project Assembly identity, canonicalizes the manifest and continues through compilation, Capability Runtime resolution, version freezing and registration.
+
+Developers do not need to invoke or manage a separate SDK CLI.
 
 ```bash
-neuron-sdk build --path ./my-system --entry assembly.ts
-neuron-sdk version
-neuron-sdk help
+cd my-system
+pnpm install
+neuron build
 ```
 
-The build command evaluates the entry file's default export, validates the manifest shape and writes `.neuron/manifest.json`. The default entry file is `index.ts`. Supported build options are `--path`, `--entry` and `--format text|json`.
+The TypeScript entry defaults to `index.ts`. Set the entry in the project configuration or use the supported build options documented in the [CLI build reference](/cli/build).
 
-The SDK CLI is a manifest authoring tool. It does not start N.O.R.E., resolve external modules or execute an Assembly.
+## Run the Assembly
 
-## Build and run with the Neuron CLI
-
-The Go based `neuron` CLI performs the project build and runtime lifecycle:
+Start the foreground N.O.R.E. project runtime:
 
 ```bash
-neuron build
 neuron
 ```
 
