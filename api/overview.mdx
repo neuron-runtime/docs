@@ -60,10 +60,10 @@ The daemon generates a token at startup and writes it beside the socket at `~/.n
 
 Requests pass through a fixed middleware chain before reaching the route handler:
 
-1. **Recovery** — catches panics and returns `500 Internal Server Error`.
-2. **TokenAuth** — rejects unauthenticated requests with `401`.
-3. **Logging** — records the method, path, and duration of every accepted request.
-4. **Mux** — routes to the handler.
+1. **Recovery** : catches panics and returns `500 Internal Server Error`.
+2. **TokenAuth** : rejects unauthenticated requests with `401`.
+3. **Logging** : records the method, path, and duration of every accepted request.
+4. **Mux** : routes to the handler.
 
 The order is deliberate: recovery covers panics from inner layers, authentication runs before any logging-heavy or handler code, and logging only records requests that were actually accepted.
 
@@ -119,7 +119,7 @@ Error responses use the same envelope with a non-2xx `status` and a `message` de
 
 ## Next steps
 
-- [Assemblies](/api/assemblies) — register and run assemblies
-- [Instances](/api/instances) — manage instances and executions
-- [Events and streaming](/api/events) — SSE and WebSocket event streams
-- [Health](/api/health) — unauthenticated health check
+- [Assemblies](/api/assemblies) : register and run assemblies
+- [Instances](/api/instances) : manage instances and executions
+- [Events and streaming](/api/events) : SSE and WebSocket event streams
+- [Health](/api/health) : unauthenticated health check
