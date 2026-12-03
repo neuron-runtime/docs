@@ -11,9 +11,9 @@ Every provider implements the same contract:
 
 | Interface | Responsibility |
 | --- | --- |
-| `Descriptor` | Describes the provider — name, supported mechanism kinds, and configuration schema. |
+| `Descriptor` | Describes the provider : name, supported mechanism kinds, and configuration schema. |
 | `Spec` | The configuration for a specific capability runtime instance. |
-| `Provider` | Manages the lifecycle of capability runtime instances — start, stop, health check. |
+| `Provider` | Manages the lifecycle of capability runtime instances : start, stop, health check. |
 | `Instance` | A running capability runtime that can execute invocations. |
 
 ```mermaid
@@ -32,9 +32,9 @@ flowchart LR
 
 The `mechanism.Registry` routes invocations to the correct provider. Each capability runtime declares its mechanism kind at registration:
 
-- `process` — hosted by the process provider.
-- `wasm` — hosted by the WASM provider.
-- `builtin` — executed in-process by N.O.R.E. itself.
+- `process` : hosted by the process provider.
+- `wasm` : hosted by the WASM provider.
+- `builtin` : executed in-process by N.O.R.E. itself.
 
 If no provider is registered for a mechanism kind, the invocation fails with an unsupported-kind error.
 
@@ -64,7 +64,7 @@ The gRPC worker pool is preferred for capability runtimes that execute many invo
 
 ## WASM provider
 
-The WASM provider hosts capability runtimes compiled to WebAssembly. It uses wazero — a pure-Go WebAssembly runtime — to execute WASM modules without CGO or external dependencies.
+The WASM provider hosts capability runtimes compiled to WebAssembly. It uses wazero : a pure-Go WebAssembly runtime : to execute WASM modules without CGO or external dependencies.
 
 - WASM modules run in a sandboxed environment.
 - The provider enforces resource limits (memory, execution time).
@@ -93,8 +93,8 @@ Timeouts are resolved at plan time from runtime config.
 
 Providers periodically health-check their instances:
 
-- **Process provider** — sends a health check gRPC call or checks process liveness.
-- **WASM provider** — verifies the WASM instance is still responsive.
+- **Process provider** : sends a health check gRPC call or checks process liveness.
+- **WASM provider** : verifies the WASM instance is still responsive.
 
 Unhealthy instances are removed from the pool and replaced. Invocations are not dispatched to unhealthy instances.
 
@@ -117,8 +117,8 @@ If a capability declares a mechanism kind that no provider supports, the invocat
 
 Planned mechanism kinds:
 
-- **container** — host capability runtimes in containers.
-- **remote** — connect to capability runtimes over the network.
+- **container** : host capability runtimes in containers.
+- **remote** : connect to capability runtimes over the network.
 
 ## Next steps
 
