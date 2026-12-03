@@ -25,7 +25,7 @@ The optional target is the directory to create. The `--lang` flag accepts `ts`, 
 
 The TypeScript scaffold includes `neuron.config.json`, a `package.json` declaring `@neuronruntime/sdk`, `tsconfig.json`, a starter Assembly entry file and the project local Capability Runtime root at `neuron/capabilityRuntimes/`.
 
-The project configuration owns the Assembly name and version. The authored Assembly exports the manifest that the SDK CLI and Go project CLI consume.
+The project configuration owns the Assembly name and version. During `neuron build`, the Go CLI invokes the TypeScript SDK builder internally to evaluate the authored Assembly and produce its manifest.
 
 ## YAML scaffold
 
