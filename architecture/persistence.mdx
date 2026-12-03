@@ -13,7 +13,7 @@ Each build produces a record stored at:
 .neuron/builds/<fingerprint>/build.json
 ```
 
-The fingerprint is a hash of the build inputs — source files, dependencies, and configuration. The build record contains:
+The fingerprint is a hash of the build inputs : source files, dependencies, and configuration. The build record contains:
 
 - The fingerprint and timestamp.
 - The assemblies produced by the build.
@@ -35,7 +35,7 @@ After a build, the canonical manifest for each assembly is stored at:
 .neuron/assemblies/<name>/manifest.json
 ```
 
-This is the validated, canonical manifest — not the source file. The runtime reads this manifest when executing the assembly.
+This is the validated, canonical manifest : not the source file. The runtime reads this manifest when executing the assembly.
 
 ## Content-addressed capability runtime store
 
@@ -49,7 +49,7 @@ The path is derived from the capability runtime's type, version, and digest. Thi
 
 - The same capability runtime (same digest) is stored once.
 - Different versions or types do not collide.
-- The digest acts as an integrity check — a modified binary produces a different digest and a different path.
+- The digest acts as an integrity check : a modified binary produces a different digest and a different path.
 
 <Note>
 The content-addressed store is global to the user, not per-project. A capability runtime downloaded or built once is available to all projects.
@@ -64,7 +64,7 @@ N.O.R.E. uses SQLite as its default storage engine. SQLite stores:
 - Event stream data.
 - Analytics data.
 
-SQLite is embedded — no separate database server is required. The database file is created at first startup.
+SQLite is embedded : no separate database server is required. The database file is created at first startup.
 
 ## Atomic writes
 
@@ -76,7 +76,7 @@ All persistent writes are atomic. Neuron writes to a temporary file first, then 
 
 ## Digest mismatch conflicts
 
-If a capability runtime's digest does not match the expected value, N.O.R.E. refuses to execute it. This is a security measure — a digest mismatch means the binary has been modified or corrupted.
+If a capability runtime's digest does not match the expected value, N.O.R.E. refuses to execute it. This is a security measure : a digest mismatch means the binary has been modified or corrupted.
 
 When a digest mismatch occurs:
 
