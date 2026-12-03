@@ -1,78 +1,115 @@
 ---
 title: "Other commands"
-description: "Reference for version, new, daemon, and completion commands."
+description: "Reference for module, provider, instance and shell commands."
 ---
 
-These commands support project workflow and shell integration.
+These commands support package management and runtime operations beyond the normal project build and run cycle.
 
-## version
+## Version
 
-Print the Neuron CLI version:
+Print the Go CLI version:
 
 ```bash
 neuron version
-```
-
-You can also use the global flag from any command:
-
-```bash
 neuron --version
 ```
 
-## new capability-runtime
+## Capability Runtimes
 
-Scaffold a new capability runtime in the project:
-
-```bash
-neuron new capability-runtime
-```
-
-This creates the directory structure and metadata for a new capability runtime under the project's local root.
-
-## daemon
-
-Stop the legacy background daemon:
+`neuron add` resolves and installs an external Capability Runtime:
 
 ```bash
-neuron daemon stop
+neuron add example:echo
+neuron add example:echo@1.0.0
 ```
 
-<Note>
-The foreground project runtime (bare [`neuron`](/cli/project-runtime)) is the preferred way to run N.O.R.E. Use `daemon stop` only to clean up a legacy background daemon.
-</Note>
+`neuron remove` removes an installed version:
 
-## completion
+```bash
+neuron remove example:echo@1.0.0
+```
 
-Generate shell completion scripts:
+List or inspect installed Capability Runtimes:
+
+```bash
+neuron capability runtime list
+neuron capability runtime inspect example:echo@1.0.0
+```
+
+## Built in capabilities
+
+List built in runtime contracts or inspect one by name:
+
+```bash
+neuron builtins
+neuron builtins http
+neuron builtins http --verbose
+```
+
+Built in runtimes are part of N.O.R.E. They are not resolved from a registry or installed in the local store.
+
+## Providers
+
+A provider hosts external Capability Runtime artifacts. `neuron install --provider` resolves, verifies and installs a provider artifact.
+
+```bash
+neuron install --provider process
+neuron install --provider process@1.0.0
+```
+
+For local development, `neuron provider build` bootstraps descriptor only artifacts for the first party `process` and `wasm` providers. This command does not download a provider or create an executable payload.
+
+```bash
+neuron provider build
+```
+
+## Instances and executions
+
+An instance is a living realization of a registered Assembly. `neuron run` creates an instance implicitly.
+
+List instances:
+
+```bash
+neuron instance list
+neuron instance list --status running
+```
+
+List executions and waiting details for one instance:
+
+```bash
+neuron instance list --target <instance-id> --status waiting
+```
+
+Deliver an idempotent signal to a waiting execution. The delivery ID is required:
+
+```bash
+neuron instance signal <execution-id> approved --delivery-id delivery-001 --payload '{"approved":true}'
+```
+
+Cancel an execution:
+
+```bash
+neuron instance cancel <instance-id> <execution-id> --reason "operator request"
+```
+
+Remove an instance or clear all instances. Unfinished executions require `--force` before removal:
+
+```bash
+neuron instance remove <instance-id> --force
+neuron instance clear --force
+```
+
+## Shell completion
+
+Generate a completion script for the supported shell:
 
 ```bash
 neuron completion bash
 neuron completion zsh
 neuron completion fish
+neuron completion powershell
 ```
 
-Add the generated script to your shell profile to enable tab completion.
+## Deprecated alias
 
-## Hidden commands
-
-Two commands are hidden from help output but still functional:
-
-| Command | Description |
-| --- | --- |
-| `neuron install` | Hidden alias for installing the CLI or runtime components. |
-| `neuron provider` | Hidden alias for provider-related operations. |
-
-<Note>
-Hidden commands are not part of the supported public interface. They may change without notice.
-</Note>
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="CLI Overview" icon="book-open" href="/cli/overview">
-    Review all commands and global flags.
-  </Card>
-  <Card title="Project runtime" icon="server" href="/cli/project-runtime">
-    Start the foreground runtime.
-  </Card>
-</CardGroup>
+`neuron register` is a deprecated alias for `neuron build`. The old daemon stop and capability runtime scaffolding commands are not part of the current CLI surface.

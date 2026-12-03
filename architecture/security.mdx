@@ -7,7 +7,7 @@ Neuron's security model covers transport security, authentication, and isolation
 
 ## Unix socket
 
-The process provider communicates with capability runtimes over Unix sockets. Socket files are created with mode `0600` — readable and writable only by the owner.
+The process provider communicates with capability runtimes over Unix sockets. Socket files are created with mode `0600` : readable and writable only by the owner.
 
 - The socket path is not predictable by other users on the system.
 - Filesystem permissions prevent unauthorized processes from connecting.
@@ -60,7 +60,7 @@ The project runtime is designed for local development. For remote access, config
 
 ## Digest verification
 
-Capability runtimes are content-addressed. Each capability runtime is identified by a digest — a cryptographic hash of its binary or module.
+Capability runtimes are content-addressed. Each capability runtime is identified by a digest : a cryptographic hash of its binary or module.
 
 - Before execution, N.O.R.E. verifies the digest matches the expected value.
 - A digest mismatch means the capability runtime has been tampered with or corrupted.
@@ -70,8 +70,8 @@ Capability runtimes are content-addressed. Each capability runtime is identified
 
 External capability runtimes execute in separate processes or sandboxes:
 
-- **Process provider** — each capability runtime is a separate OS process. A crash or memory corruption in one capability runtime does not affect N.O.R.E. or other capability runtimes.
-- **WASM provider** — capability runtimes run in a wazero sandbox with resource limits. They cannot access the host system except through the wire protocol.
+- **Process provider** : each capability runtime is a separate OS process. A crash or memory corruption in one capability runtime does not affect N.O.R.E. or other capability runtimes.
+- **WASM provider** : capability runtimes run in a wazero sandbox with resource limits. They cannot access the host system except through the wire protocol.
 
 Built-in capability runtimes execute in-process. They are trusted because they ship with Neuron.
 

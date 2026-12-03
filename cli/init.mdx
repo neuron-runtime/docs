@@ -1,116 +1,56 @@
 ---
 title: "neuron init"
-description: "Scaffold a new Neuron project."
+description: "Scaffold a TypeScript or YAML Neuron project."
 ---
 
-`neuron init` scaffolds a new Neuron project in the specified directory (or the current directory). It creates a runnable project structure with example files so you can build and run immediately.
-
-## What it creates
-
-Depending on the chosen language, `neuron init` creates:
-
-- **Configuration**: `neuron.config.json` with project metadata, assembly declarations, and runtime defaults.
-- **Assembly**: A starter assembly file (`assembly.ts` for TypeScript, `assembly.yaml` for YAML).
-- **Capabilities**: For YAML projects, a `capabilities/` directory with a starter capability definition.
-- **Package files**: For TypeScript projects, `package.json` and `tsconfig.json`.
-- **Capability runtime root**: `neuron/capabilityRuntimes/.gitkeep` as the canonical project-scoped capability runtime directory.
-
-## Scaffolded config shape
-
-The generated `neuron.config.json` uses the `assemblies` array (not a single assembly object). A typical scaffold looks like:
-
-```json
-{
-  "name": "my-project",
-  "version": "1.0.0",
-  "lang": "typescript",
-  "assemblies": [
-    {
-      "name": "my-project",
-      "entry": "assembly.ts",
-      "default": true
-    }
-  ],
-  "runtime": {
-    "host": "localhost",
-    "port": "auto",
-    "execution": {
-      "mode": "wait",
-      "timeout": "30m"
-    }
-  },
-  "capabilityRuntimes": {
-    "localRoots": ["./neuron/capabilityRuntimes"]
-  },
-  "inspector": {
-    "enabled": true,
-    "address": "127.0.0.1:7433"
-  }
-}
-```
-
-<Note>
-The project configuration (not the authored assembly files) owns the assembly identity. `neuron build` injects the name and version from config during the build.
-</Note>
-
-## Flags
-
-| Flag | Description |
-| --- | --- |
-| `-l`, `--lang` | Project authoring language (`ts`, `typescript`, `yaml`, `yml`). Default: `ts`. |
+`neuron init` creates a project directory and writes the starter files for a Neuron Assembly.
 
 ## Usage
 
-Scaffold in the current directory:
+Create a TypeScript project, which is the default:
 
 ```bash
-neuron init
+neuron init my-system
 ```
 
-Scaffold in a new directory:
+Create a YAML project:
 
 ```bash
-neuron init my-project
+neuron init my-system --lang yaml
 ```
 
-Scaffold as YAML:
+The optional target is the directory to create. The `--lang` flag accepts `ts`, `typescript`, `yaml` or `yml`.
+
+## TypeScript scaffold
+
+The TypeScript scaffold includes `neuron.config.json`, a `package.json` declaring `@neuronruntime/sdk`, `tsconfig.json`, a starter Assembly entry file and the project local Capability Runtime root at `neuron/capabilityRuntimes/`.
+
+The project configuration owns the Assembly name and version. During `neuron build`, the Go CLI invokes the TypeScript SDK builder internally to evaluate the authored Assembly and produce its manifest.
+
+## YAML scaffold
+
+The YAML scaffold provides a YAML authoring entry and the project configuration. YAML projects do not require the TypeScript SDK build.
+
+## Build and run
+
+After installing the TypeScript project dependencies, build and register the Assembly:
 
 ```bash
-neuron init --lang yaml
-```
-
-Scaffold a specific project name:
-
-```bash
-neuron init my-app --lang typescript
-```
-
-## Next steps
-
-After initialization:
-
-```bash
-cd my-project
-# For TypeScript
-npm install
-# Build and run
+cd my-system
+pnpm install
 neuron build
-neuron run
 ```
 
-For YAML projects, skip `npm install` and go straight to `neuron build && neuron run`.
+Start N.O.R.E. in the foreground:
 
-<Note>
-The scaffold is meant to be runnable out of the box. Install dependencies first if using TypeScript.
-</Note>
+```bash
+neuron
+```
 
-## Next steps
+In another terminal, run the Assembly with its parameters:
 
-<CardGroup cols={2}>
-  <Card title="neuron build" icon="hammer" href="/cli/build">
-    Build the scaffolded project.
-  </Card>
-  <Card title="Quickstart" icon="rocket" href="/getting-started/quickstart">
-    Follow the full quickstart guide.
-  </Card>
-</CardGroup>
+```bash
+neuron run --params '{"message":"Hello"}'
+```
+
+See the [quickstart](/getting-started/quickstart) for a complete example.

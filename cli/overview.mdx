@@ -1,57 +1,79 @@
 ---
 title: "CLI Overview"
-description: "How the Neuron CLI works and the global flags it supports."
+description: "Use the Go neuron CLI to author projects, build Assemblies and operate project runtimes."
 ---
 
-The Neuron CLI (`neuron`) is the primary tool for building, registering, and running Neuron assemblies. It coordinates with N.O.R.E. (Neuron Operational Runtime Engine) to execute your project.
+The `neuron` command is the Go based project CLI. It initializes projects, builds and registers Assemblies, manages Capability Runtime packages and providers, starts the foreground project runtime, and sends execution requests.
 
-## How it works
+For TypeScript projects, the build pipeline locates and invokes the TypeScript SDK builder internally. The SDK executable is not a separate developer workflow. See the [TypeScript SDK guide](/guides/typescript-sdk) for authoring.
 
-- **You never talk to N.O.R.E. directly.** For normal development, you use the CLI. The CLI discovers the local project runtime and issues commands to it.
-- **Project runtime discovery.** When you run commands like `neuron run`, the CLI walks up from the current directory looking for `.neuron/runtime.json`. This discovery record contains the endpoint and API token for the running project runtime.
-- **Bare `neuron` starts the runtime.** Running `neuron` with no arguments starts the foreground project runtime (spawning `nore --project --project-root <root>`), which binds to a loopback TCP port and writes `.neuron/runtime.json` for discovery.
-- **Synchronous execution.** `neuron run` is **synchronous**—it sends one `POST /v1/run` request to the discovered runtime and prints the Assembly result to stdout. It does not stream events or create instances.
+## Normal project workflow
+
+```bash
+neuron init my-system
+cd my-system
+pnpm install
+neuron build
+neuron
+```
+
+The bare `neuron` command performs the build and registration pipeline, then starts N.O.R.E. in the foreground. In another terminal, use `neuron run` to execute an Assembly.
+
+```bash
+neuron run --params '{"name":"World"}'
+```
+
+## Main commands
+
+| Command | Purpose |
+| --- | --- |
+| `neuron init` | Scaffold a TypeScript or YAML project. |
+| `neuron build` | Build sources, resolve capability runtimes and register Assemblies. |
+| `neuron` | Build and register the project, then start its foreground runtime. |
+| `neuron run` | Send a synchronous Assembly or direct capability execution request. |
+| `neuron add` | Resolve and install an external Capability Runtime. |
+| `neuron remove` | Remove an installed external Capability Runtime. |
+| `neuron builtins` | Inspect built in capability contracts. |
+| `neuron capability runtime` | List or inspect installed Capability Runtimes. |
+| `neuron install --provider` | Resolve and install a provider artifact. |
+| `neuron provider build` | Bootstrap the first party process and WASM provider descriptors. |
+| `neuron instance` | Inspect instances and manage waiting or running executions. |
+| `neuron completion` | Generate shell completion scripts. |
+| `neuron version` | Print the CLI version. |
+
+The `neuron register` command is a deprecated alias for `neuron build`.
 
 ## Global flags
 
-These flags are persistent and available to all commands:
-
-| Flag | Description |
+| Flag | Purpose |
 | --- | --- |
-| `--config` | Path to a project config file (defaults to `neuron.config.json`, then `neuron.config.yaml`/`neuron.config.yml`). |
-| `--log-level` | Set the assembly logging level (default: `info`). |
-| `-v`, `--verbose` | Enable verbose output (shows N.O.R.E. daemon logs). |
-| `--remote` | Remote N.O.R.E. endpoint (e.g., `https://api.nore.example.com`). |
-| `--nore-path` | Path to the `nore` daemon binary. |
-| `--force` | Force replacement (clear existing state before the command acts). |
-| `-h`, `--help` | Show help for a command. |
-| `--version` | Show version information. |
+| `--config` | Select a project configuration file. |
+| `--log-level` | Set the logging level. |
+| `-v`, `--verbose` | Enable verbose output. |
+| `--remote` | Select a remote Neuron runtime endpoint. |
+| `--nore-path` | Set the path to the N.O.R.E. executable. |
+| `--force` | Force replacement for commands that support it. |
+| `-h`, `--help` | Show command help. |
+| `--version` | Print the CLI version. |
 
-## Commands
-
-| Command | Description |
-| --- | --- |
-| [`neuron build`](/cli/build) | Build, compile, and register an assembly with N.O.R.E. |
-| [`neuron run`](/cli/run) | Execute a registered assembly synchronously and print the result. |
-| [`neuron init`](/cli/init) | Scaffold a new Neuron project. |
-| [`neuron capability runtime`](/cli/capability-runtime) | List, inspect, and manage capability runtimes (`list`, `inspect`, plus `add`/`remove`). |
-| [`neuron`](/cli/project-runtime) | Start the foreground project runtime (bare command). |
-| [`neuron version`](/cli/other-commands#version) | Print the Neuron CLI version. |
-| [`neuron new capability-runtime`](/cli/other-commands#new-capability-runtime) | Scaffold a new capability runtime. |
-| [`neuron daemon stop`](/cli/other-commands#daemon) | Stop the legacy background daemon. |
-| [`neuron completion`](/cli/other-commands#completion) | Generate shell completion scripts. |
-
-<Note>
-`neuron register` is a deprecated alias of `neuron build`. It is hidden but still works for backward compatibility.
-</Note>
-
-## Next steps
+## Command reference
 
 <CardGroup cols={2}>
-  <Card title="neuron build" icon="hammer" href="/cli/build">
-    Build and register assemblies.
+  <Card title="Initialize" icon="folder-plus" href="/cli/init">
+    Create a TypeScript or YAML project.
   </Card>
-  <Card title="neuron run" icon="play" href="/cli/run">
-    Execute assemblies synchronously.
+  <Card title="Build" icon="hammer" href="/cli/build">
+    Build and register an Assembly.
+  </Card>
+  <Card title="Run" icon="play" href="/cli/run">
+    Execute an Assembly synchronously.
+  </Card>
+  <Card title="Project runtime" icon="server" href="/cli/project-runtime">
+    Start the foreground N.O.R.E. runtime.
+  </Card>
+  <Card title="Other commands" icon="terminal" href="/cli/other-commands">
+    Manage modules, providers, instances and shell completion.
   </Card>
 </CardGroup>
+
+The [CLI reference in the source repository](https://github.com/neuron-runtime/neuron/blob/fix/sdk-runtime-durability-hardening/application/README.md) is generated from the Go command definitions and is the detailed reference for every supported command and flag.

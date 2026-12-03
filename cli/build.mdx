@@ -1,91 +1,69 @@
 ---
 title: "neuron build"
-description: "Build, compile, and register an assembly with the Neuron runtime."
+description: "Build project sources, resolve capability runtimes and register Assemblies with N.O.R.E."
 ---
 
-`neuron build` takes a project from source to registered, runnable assemblies. It builds each declared assembly, resolves and freezes capability runtimes, and registers them with N.O.R.E.
+`neuron build` runs the complete project build and registration pipeline. The CLI detects the authoring language and selects its registered builder. For TypeScript projects, the Go builder locates the SDK build executable in the project's `node_modules/.bin` directory, with a fallback to the system `PATH`, and invokes it internally. The build package then injects project identity, canonicalizes and persists the manifest, compiles it, resolves external Capability Runtime requirements, freezes the selected versions and registers the compiled Assembly with N.O.R.E. Developers use `neuron build`; they do not invoke a separate SDK command.
 
-## What the build pipeline does
+## Build stages
 
 <Steps>
-  <Step title="Build project sources">
-    For each declared assembly, the CLI builds language-specific sources (TypeScript or YAML) into canonical manifests under `.neuron/assemblies/<name>/manifest.json`.
+  <Step title="Build authoring sources">
+    The CLI selects the TypeScript or YAML builder. The TypeScript builder invokes the installed SDK build executable internally; the YAML builder reads the configured YAML entry.
   </Step>
-  <Step title="Build local capability runtimes">
-    Any local capability runtimes declared by the project are built and installed into the immutable capability runtime store.
+  <Step title="Compile">
+    The manifest is validated and compiled into the runtime Assembly representation.
   </Step>
-  <Step title="Compile and resolve">
-    Each manifest is compiled to a core assembly. Capability runtime requirements are resolved against configured registries and frozen to an exact set.
+  <Step title="Resolve capability runtimes">
+    External module requirements are resolved through the configured registries. Packages are verified and installed into the local store.
   </Step>
-  <Step title="Register with N.O.R.E.">
-    Compiled assemblies are registered with N.O.R.E. via the runtime client.
+  <Step title="Freeze selected versions">
+    The exact resolved versions are recorded in the build so execution does not silently change when a registry changes.
   </Step>
-  <Step title="Persist build records">
-    Build outcomes are written to `.neuron/builds/<fingerprint>/build.json`, and `.neuron/current.json` is updated to point to the current build.
+  <Step title="Register">
+    The compiled Assembly and its frozen module set are registered with N.O.R.E.
   </Step>
 </Steps>
 
-<Note>
-A project may declare multiple assemblies. Each is built, registered, and tracked independently in the build record.
-</Note>
+## Project identity
+
+The project configuration declares the Assembly `name` and `version`. The build fails when either value is missing or when it conflicts with the authored Assembly metadata.
+
+A TypeScript project created with `neuron init` includes `neuron.config.json`, `package.json`, `tsconfig.json`, a starter `assembly.ts` and the local Capability Runtime root. Run `pnpm install` before building so the project-local SDK executable is available.
 
 ## Flags
 
-| Flag | Description |
+| Flag | Purpose |
 | --- | --- |
-| `-l`, `--lang` | Project authoring language (`yaml`, `yml`, `typescript`, `ts`). Overrides config if provided. |
-| `-r`, `--root` | Project root (defaults to current directory). |
-| `-a`, `--assembly` | Build only the named assembly (default: all declared assemblies). |
-| `--force` | Force replacement (clear existing state before acting). |
-| `-v`, `--verbose` | Enable verbose output. |
+| `-l`, `--lang` | Select the authoring language: `yaml`, `yml`, `typescript` or `ts`. |
+| `-r`, `--root` | Set the project root. Defaults to the current directory. |
+| `--force` | Force replacement by clearing existing state before the command acts. |
 
-Global flags (`--config`, `--log-level`, `--remote`, `--nore-path`, `--help`) also apply.
-
-## What it writes to disk
-
-| Path | Purpose |
-| --- | --- |
-| `.neuron/assemblies/<name>/manifest.json` | Canonical manifest for each built assembly. |
-| `.neuron/builds/<fingerprint>/build.json` | Immutable build record containing assembly identities, fingerprints, keys, and frozen capability runtimes. |
-| `.neuron/current.json` | Pointer to the current build fingerprint. |
+Global flags such as `--config`, `--log-level`, `--remote`, `--nore-path` and `--verbose` also apply.
 
 ## Usage
 
+Install TypeScript dependencies and build the current project with language detection:
+
 ```bash
+pnpm install
 neuron build
 ```
 
-Build a specific assembly:
+Choose TypeScript explicitly and set another project root:
 
 ```bash
-neuron build --assembly my-assembly
+neuron build --lang typescript --root ./pipeline
 ```
 
-Build with explicit language:
+Replace an existing registration:
 
 ```bash
-neuron build --lang typescript
+neuron build --force
 ```
 
-## Example output
+The deprecated `neuron register` alias remains available for existing workflows. Use `neuron build` for new projects.
 
-```bash
-my-project@1.0.0#abc123:wait (registered)
-```
+## Next step
 
-The line format is: `assemblyId@version#hash:env (status)`.
-
-<Note>
-`neuron register` is a deprecated alias of `neuron build`. It is hidden but still works for backward compatibility.
-</Note>
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="neuron run" icon="play" href="/cli/run">
-    Execute a registered assembly.
-  </Card>
-  <Card title="Project runtime" icon="server" href="/cli/project-runtime">
-    Start the foreground project runtime.
-  </Card>
-</CardGroup>
+Start the project runtime with the bare `neuron` command, then use [`neuron run`](/cli/run) from another terminal to execute the registered Assembly.

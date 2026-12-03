@@ -1,76 +1,34 @@
 ---
 title: "Project runtime"
-description: "Run the foreground N.O.R.E. project runtime with the bare neuron command."
+description: "Start the foreground N.O.R.E. project runtime with the bare neuron command."
 ---
 
-Running `neuron` with no arguments starts the foreground project runtime. This is N.O.R.E. (Neuron Operational Runtime Engine) bound to your project, serving assemblies over loopback TCP.
+Running `neuron` with no arguments builds and registers the current project, then starts its foreground project runtime. The runtime is N.O.R.E., the Neuron Operational Runtime Engine.
 
-## What bare `neuron` does
+There is no global background daemon to manage in the normal project workflow. Each project has its own runtime endpoint. Loopback TCP is the default, and `runtime.host` and `runtime.port` can be set in the project configuration.
 
-<Steps>
-  <Step title="Spawns the runtime">
-    The CLI launches `nore --project --project-root <root>` as a child process in the foreground.
-  </Step>
-  <Step title="Binds loopback TCP">
-    The runtime binds to `127.0.0.1` on an automatically selected free port (or the port from config).
-  </Step>
-  <Step title="Writes the discovery record">
-    Once listening, it writes `.neuron/runtime.json` containing the endpoint and API token that the CLI uses for discovery.
-  </Step>
-  <Step title="Prints the URL">
-    The CLI prints the runtime URL to stdout so you can open it or share it.
-  </Step>
-  <Step title="Serves until Ctrl-C">
-    The process stays in the foreground and serves requests until you stop it with Ctrl-C.
-  </Step>
-</Steps>
+## Start the project runtime
 
-## Relationship to `neuron run`
-
-The project runtime and [`neuron run`](/cli/run) work together:
-
-- **Start the runtime** with the bare `neuron` command (this page).
-- **Run an assembly** with [`neuron run`](/cli/run), which discovers the runtime via `.neuron/runtime.json` and sends a synchronous `POST /v1/run` request.
-
-<Note>
-You only need one running project runtime per project. Multiple `neuron run` calls reuse the same runtime and discovery record.
-</Note>
-
-## Flags
-
-| Flag | Description |
-| --- | --- |
-| `--config` | Path to a project config file. |
-| `--log-level` | Set the assembly logging level (default: `info`). |
-| `-v`, `--verbose` | Enable verbose output (shows N.O.R.E. daemon logs). |
-| `--remote` | Remote N.O.R.E. endpoint. |
-| `--nore-path` | Path to the `nore` daemon binary. |
-
-## Usage
-
-Start the project runtime in the current directory:
+From a directory containing a Neuron project configuration:
 
 ```bash
 neuron
 ```
 
-The CLI prints the runtime URL and serves until you press Ctrl-C.
+The CLI performs the same build and registration pipeline as `neuron build`, then starts the foreground runtime. Keep the terminal open while the runtime is serving requests.
 
-## Legacy daemon
+The runtime publishes project discovery state under `.neuron/`. Later commands such as `neuron run` discover the project runtime from that state.
 
-Older versions of Neuron used a background daemon. If you have a legacy daemon running, stop it with [`neuron daemon stop`](/cli/other-commands#daemon) before starting the foreground runtime.
+## Relationship to build and run
 
-<Warning>
-Do not run the foreground runtime and a legacy background daemon at the same time. Stop the legacy daemon first.
-</Warning>
+`neuron build` performs the build and registration pipeline without leaving the foreground runtime running.
 
-## Next steps
+`neuron run` sends one synchronous execution request to the discovered project runtime and prints the result.
 
-<CardGroup cols={2}>
-  <Card title="neuron run" icon="play" href="/cli/run">
-    Execute a registered assembly.
-  </Card>
-  <Card title="Other commands" icon="terminal" href="/cli/other-commands">
-    Reference for version, new, daemon, and completion.
-  </Card>
-</CardGroup>
+A typical development session therefore has two terminals. The first runs `neuron`. The second runs `neuron run` with the Assembly parameters.
+
+## Runtime location
+
+The CLI locates the N.O.R.E. executable beside the `neuron` binary, in the source tree or on the system `PATH`. Use `--nore-path` to select a specific executable.
+
+See [installation](/getting-started/installation) for release archives and source builds.

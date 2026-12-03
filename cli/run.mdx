@@ -1,103 +1,57 @@
 ---
 title: "neuron run"
-description: "Execute a registered assembly synchronously and print the result."
+description: "Execute an Assembly or Capability Runtime and print its result."
 ---
 
-`neuron run` executes a registered assembly using the project runtime. It discovers the local runtime (via `.neuron/runtime.json`) or connects to a remote endpoint, sends one synchronous request, and prints the result to stdout.
+`neuron run` sends one synchronous execution request to a project runtime and prints the result. It discovers the current project's runtime from its `.neuron/` state, unless an explicit remote endpoint is supplied.
 
-## How it works
+The command writes the Assembly result to stdout. Logs and diagnostics go to stderr. A failed or cancelled execution exits with a non zero status.
 
-1. **Discovery.** If `--remote` is not specified, `neuron run` walks up from the current directory to find `.neuron/runtime.json`. This file is written when you start the project runtime with [`neuron`](/cli/project-runtime).
-2. **Selector resolution.** If no argument is provided, it selects the default assembly from the current build (`.neuron/current.json`). If you pass an assembly name, it resolves that assembly from the current build record.
-3. **Synchronous execution.** It sends a single `POST /v1/run?assembly=<selector>` request to the runtime facade and waits for the result. 
-4. **Output.** The assembly result is printed to stdout in the requested format. Errors are printed to stderr.
+## Run an Assembly
 
-<Warning>
-`neuron run` is **synchronous**. It sends one request, waits for the result, prints it to stdout, and exits.
-</Warning>
-
-## Flags
-
-| Flag | Description |
-| --- | --- |
-| `--params` | JSON params payload for execution (e.g., `'{"key":"value"}'`). Mutually exclusive with `--params-file`. |
-| `--params-file` | Path to a JSON file containing params. Mutually exclusive with `--params`. |
-| `--port` | Override local runtime port (default: auto-discovered from project). |
-| `--format` | Output format for the assembly result (`json` or `text`). Default: `json`. |
-| `--remote` | Remote N.O.R.E. endpoint. Global flag. |
-
-Other global flags (`--config`, `--log-level`, `--verbose`, `--nore-path`, `--help`) also apply.
-
-## Usage
-
-Run the default assembly:
+Run the current project build:
 
 ```bash
 neuron run
 ```
 
-Run a specific assembly by name:
+Provide parameters inline or through a JSON file:
 
 ```bash
-neuron run my-assembly
+neuron run --params '{"order":{"id":"ord_123"}}'
+neuron run --params-file ./params.json
 ```
 
-Run with parameters:
+A target can be an instance ID or an Assembly key. Assembly keys accept a colon form such as `order-processing:1.0.0`, an at form such as `order-processing@1.0.0`, or a bare name such as `order-processing`.
+
+## Flags
+
+| Flag | Purpose |
+| --- | --- |
+| `-c`, `--capability-runtime` | Execute one built in or installed Capability Runtime directly. |
+| `--format` | Select `json` or `text` output. Defaults to `json`. |
+| `--params` | Supply a JSON parameter object. |
+| `--params-file` | Read a JSON parameter object from a file. |
+| `--port` | Override the discovered local runtime port. |
+| `--remote` | Use a remote Neuron runtime endpoint. |
+
+The `--params` and `--params-file` options are mutually exclusive.
+
+## Invoke a Capability Runtime directly
+
+The `--capability-runtime` option runs one Capability Runtime without building an Assembly or starting a project runtime.
 
 ```bash
-neuron run --params '{"order": {"id": "ord-001"}}'
+neuron run --capability-runtime neuron:core:set --params '{"message":"hi"}'
+neuron run --capability-runtime example:echo@1.0.0 --params '{"message":"hi"}'
 ```
 
-Run with parameters from a file:
+Built in core runtimes are executed in process and are not installed. External artifacts must already be installed in the machine global store. Direct invocation cannot be combined with an Assembly target, `--remote` or `--port`.
 
-```bash
-neuron run --params-file params.json
-```
+## Execution inspection
 
-Output as text:
-
-```bash
-neuron run --format text
-```
-
-## Example
-
-```bash
-neuron run --params '{"name": "Neuron"}'
-```
-
-Sample output (`json` format):
-
-```json
-{
-  "name": "Neuron",
-  "message": "Hello, Neuron!"
-}
-```
-
-Sample output (`text` format):
-
-```text
-name: Neuron
-message: Hello, Neuron!
-```
-
-## Error behavior
-
-If execution fails, the CLI writes `execution failed: <message>` to stderr and exits with a non-zero status. The result is not written to stdout in that case.
-
-## Prerequisites
-
-- The project must be built first: [`neuron build`](/cli/build).
-- A project runtime must be running: either start [`neuron`](/cli/project-runtime) in the project directory, or use `--remote` to connect to a remote N.O.R.E. endpoint.
+The command is synchronous. It does not stream events, return an execution handle or list execution history. Use `neuron instance list` to inspect executions, `neuron instance signal` to deliver a signal to a waiting execution and `neuron instance cancel` to cancel an execution.
 
 ## Next steps
 
-<CardGroup cols={2}>
-  <Card title="Project runtime" icon="server" href="/cli/project-runtime">
-    Start the foreground runtime.
-  </Card>
-  <Card title="neuron build" icon="hammer" href="/cli/build">
-    Build assemblies before running.
-  </Card>
-</CardGroup>
+Start a project runtime with [the bare `neuron` command](/cli/project-runtime), or review the [advanced instance commands](/cli/other-commands).

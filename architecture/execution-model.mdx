@@ -70,8 +70,8 @@ stateDiagram-v2
 
 Failures are categorized as:
 
-- **In-band errors** — the capability runtime returned a structured error (`response.error`). The capability runtime is still healthy.
-- **Transport failures** — the capability runtime could not be reached, crashed, or timed out. The capability runtime may be unhealthy.
+- **In-band errors** : the capability runtime returned a structured error (`response.error`). The capability runtime is still healthy.
+- **Transport failures** : the capability runtime could not be reached, crashed, or timed out. The capability runtime may be unhealthy.
 
 <Warning>
 A transport failure is not the same as an in-band error. An in-band error means the capability runtime executed and reported a problem. A transport failure means the capability runtime could not execute at all.
@@ -81,8 +81,8 @@ A transport failure is not the same as an in-band error. An in-band error means 
 
 Cancellation and failure are distinct:
 
-- **Cancelled** — you or the system stopped the execution before it completed. Cancellation is graceful; the capability runtime is asked to stop and the execution is marked cancelled.
-- **Failed** — the execution stopped because something went wrong. The capability runtime reported an error, timed out, or became unreachable.
+- **Cancelled** : you or the system stopped the execution before it completed. Cancellation is graceful; the capability runtime is asked to stop and the execution is marked cancelled.
+- **Failed** : the execution stopped because something went wrong. The capability runtime reported an error, timed out, or became unreachable.
 
 A cancelled execution is not a failed execution. The state machine treats them as separate terminal states.
 
@@ -90,14 +90,14 @@ A cancelled execution is not a failed execution. The state machine treats them a
 
 Detaching an invocation creates a separately tracked child execution. The parent execution continues without waiting for the detached invocation. The child execution has its own lifecycle and can be queried independently.
 
-Use detach when a capability's work should outlive the current execution — for example, a long-running background task.
+Use detach when a capability's work should outlive the current execution : for example, a long-running background task.
 
 ## Retries and backoff
 
 The planner supports retries with configurable backoff. A retry re-executes a failed invocation according to the retry policy:
 
-- **Max attempts** — the maximum number of times to attempt the invocation.
-- **Backoff** — the delay between attempts, optionally with exponential growth.
+- **Max attempts** : the maximum number of times to attempt the invocation.
+- **Backoff** : the delay between attempts, optionally with exponential growth.
 
 Retries apply to both in-band errors and transport failures. A retry that exhausts its attempts marks the invocation as failed.
 

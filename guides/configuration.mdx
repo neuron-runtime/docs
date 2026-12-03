@@ -7,11 +7,11 @@ description: "Understand Neuron's configuration layers, keys, and environment va
 
 Neuron uses a layered configuration model. Values are merged in the following order (later layers override earlier ones):
 
-1. **Defaults** — built-in defaults
-2. **User config** — `~/.config/neuron/config.yaml`
-3. **Project config** — `neuron.config.json` / `.yaml` / `.yml` in the project root
-4. **Environment variables** — any `NEURON_*` variables
-5. **CLI flags** — command-line flags
+1. **Defaults** : built-in defaults
+2. **User config** : `~/.config/neuron/config.yaml`
+3. **Project config** : `neuron.config.json` / `.yaml` / `.yml` in the project root
+4. **Environment variables** : any `NEURON_*` variables
+5. **CLI flags** : command-line flags
 
 Unknown keys are rejected. Engine plumbing keys (`daemon.*`, `storage.*`, `capabilityRuntimes.storeDir`) cannot be set from project config.
 
@@ -75,7 +75,7 @@ Any `NEURON_*` variable that maps to a known config key will override that key.
 
 ## Runtime configuration
 
-Capability runtime configuration (`runtimeConfig`) belongs to the capability's runtime declaration, not to the capability input. It is resolved once per execution plan — defaults are applied at plan time and never mutate the registered assembly or its hash.
+Capability runtime configuration (`runtimeConfig`) belongs to the capability's runtime declaration, not to the capability input. It is resolved once per execution plan : defaults are applied at plan time and never mutate the registered assembly or its hash.
 
 ```yaml
 capabilities:
