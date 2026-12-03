@@ -7,7 +7,7 @@ Neuron is a runtime for building and operating complex software systems from com
 
 ## The canonical pipeline
 
-Every path through Neuron — YAML authoring, TypeScript SDK, or programmatic construction — converges on the same canonical manifest before execution.
+Every path through Neuron : YAML authoring, TypeScript SDK, or programmatic construction : converges on the same canonical manifest before execution.
 
 ```mermaid
 flowchart LR
@@ -23,7 +23,7 @@ flowchart LR
 The pipeline has two hard boundaries:
 
 - **Authoring boundary.** Source files are parsed and loaded into `manifest.Assembly`. After this point, nothing depends on the original authoring format.
-- **Compiler boundary.** The compiler turns the validated manifest into a core assembly — an intermediate representation the runtime can plan and execute. The runtime never sees source files.
+- **Compiler boundary.** The compiler turns the validated manifest into a core assembly : an intermediate representation the runtime can plan and execute. The runtime never sees source files.
 
 ## Design goals
 
@@ -42,7 +42,7 @@ Neuron is split into two Go modules that agree only through a shared package:
 | Module | Responsibility |
 | --- | --- |
 | `application` | The `neuron` CLI. Authoring, building, validation, and project-level commands. |
-| `nore` | The `nore` runtime binary. N.O.R.E. — planning, scheduling, execution, and the API server. |
+| `nore` | The `nore` runtime binary. N.O.R.E. : planning, scheduling, execution, and the API server. |
 | `shared` | The contract between them. Protocol definitions, manifest types, and wire schemas. |
 
 <Info>
@@ -53,9 +53,9 @@ The two modules never import each other. All communication flows through `shared
 
 You can author assemblies and capabilities through multiple surfaces. Each surface produces the same canonical manifest:
 
-- **YAML** — declarative authoring for assemblies, capabilities, and bindings.
-- **TypeScript SDK** — programmatic authoring with typed helpers.
-- **Go SDK** — for capability runtime implementers.
+- **YAML** : declarative authoring for assemblies, capabilities, and bindings.
+- **TypeScript SDK** : programmatic authoring with typed helpers.
+- **Go SDK** : for capability runtime implementers.
 
 After the builder or loader runs, the rest of the pipeline is identical regardless of source.
 
@@ -65,7 +65,7 @@ The compiler sits between validation and the runtime. It:
 
 - Resolves capability references to their runtime descriptors.
 - Applies runtime config defaults.
-- Produces a core assembly — a self-contained intermediate representation.
+- Produces a core assembly : a self-contained intermediate representation.
 
 The runtime receives the core assembly and a plan. It does not re-validate or re-resolve. This keeps the runtime fast and the compiler the single place where manifest semantics are interpreted.
 
@@ -73,8 +73,8 @@ The runtime receives the core assembly and a plan. It does not re-validate or re
 
 A **capability runtime** is the executable unit that performs a capability's work. N.O.R.E. hosts capability runtimes through providers:
 
-- **Process provider** — gRPC worker pool or one-shot JSON stdio.
-- **WASM provider** — wazero-based sandboxed execution.
+- **Process provider** : gRPC worker pool or one-shot JSON stdio.
+- **WASM provider** : wazero-based sandboxed execution.
 
 Built-in capability runtimes (`neuron:core:set`, `ai`, `log`, `http`, `delay`, `command`) execute in-process. External capability runtimes execute out-of-process.
 
