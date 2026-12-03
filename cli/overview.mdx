@@ -3,15 +3,16 @@ title: "CLI Overview"
 description: "Use the Go neuron CLI to author projects, build Assemblies and operate project runtimes."
 ---
 
-The `neuron` command is the Go based project CLI. It initializes projects, builds and registers Assemblies, manages capability runtime packages and providers, starts the foreground project runtime, and sends execution requests.
+The `neuron` command is the Go based project CLI. It initializes projects, builds and registers Assemblies, manages Capability Runtime packages and providers, starts the foreground project runtime, and sends execution requests.
 
-The TypeScript SDK has a separate executable named `neuron-sdk`. That tool only builds a TypeScript authoring entry into a validated manifest. See the [TypeScript SDK guide](/guides/typescript-sdk).
+For TypeScript projects, the build pipeline locates and invokes the TypeScript SDK builder internally. The SDK executable is not a separate developer workflow. See the [TypeScript SDK guide](/guides/typescript-sdk) for authoring.
 
 ## Normal project workflow
 
 ```bash
 neuron init my-system
 cd my-system
+pnpm install
 neuron build
 neuron
 ```
